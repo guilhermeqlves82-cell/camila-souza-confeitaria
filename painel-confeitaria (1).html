@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Painel de pedidos da confeitaria">
+<meta name="theme-color" content="#5C6F3E">
+<title>Painel da confeitaria</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+[hidden]{display:none!important}
+/* Painel interno: mesma identidade do site (verde musgo e verde bebê), mas mais calmo e funcional. */
+:root{
+  --moss:#5C6F3E; --moss-deep:#3F4E2B; --baby:#D3EBC8; --baby-soft:#EAF6E3; --cream:#FFFBF0;
+  --blush:#F6C5CC; --ink:#33402A; --muted:#6B7660;
+  --f-display:'Fredoka','Nunito',system-ui,sans-serif;
+  --f-body:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--f-display);font-weight:600;line-height:1.15;margin:0;color:var(--moss-deep)}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--moss-deep);outline-offset:2px;border-radius:12px}
+.wrap{max-width:980px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+svg.i{width:1em;height:1em;display:inline-block;flex:none}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:.45rem;cursor:pointer;text-decoration:none;
+  font-family:var(--f-display);font-weight:600;font-size:1rem;padding:.6rem 1.2rem;border-radius:999px;
+  background:var(--moss);color:var(--cream);border:2.5px solid var(--moss-deep);box-shadow:0 3px 0 var(--moss-deep);
+  transition:transform .12s,box-shadow .12s;
+}
+.btn:hover{transform:translateY(1px);box-shadow:0 2px 0 var(--moss-deep)}
+.btn:active{transform:translateY(3px);box-shadow:none}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.btn-ghost{background:var(--cream);color:var(--moss-deep)}
+.btn-danger{background:#FFF0F2;color:#7A2E3B;border-color:#C9677A;box-shadow:0 3px 0 #C9677A}
+.btn-sm{font-size:.92rem;padding:.4rem .9rem}
+.link{background:none;border:0;padding:0;cursor:pointer;color:var(--moss-deep);text-decoration:underline;font-weight:700}
+
+/* topo e abas */
+.bar{background:var(--moss);color:var(--cream);padding-top:env(safe-area-inset-top,0px)}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand .i{font-size:1.9rem;color:var(--baby)}
+.brand strong{font-family:var(--f-display);font-weight:600;font-size:1.2rem;display:block;line-height:1.1}
+.brand span{font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--baby)}
+.bar .btn{background:var(--cream);color:var(--moss-deep);border-color:var(--cream);box-shadow:0 3px 0 var(--baby)}
+.tabs{background:var(--baby);border-bottom:3px solid var(--moss);position:sticky;top:0;z-index:20}
+.tabs .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:10px;scrollbar-width:none}
+.tab{
+  position:relative;flex:none;cursor:pointer;border:2.5px solid var(--moss);background:var(--cream);color:var(--moss-deep);
+  font-family:var(--f-display);font-weight:500;padding:.45rem 1.1rem;border-radius:999px;
+}
+.tab[aria-selected="true"]{background:var(--moss);color:var(--cream)}
+.tab .dot{display:inline-grid;place-items:center;min-width:1.5em;height:1.5em;padding:0 .35em;margin-left:.4rem;border-radius:999px;background:#C9677A;color:#fff;font-size:.78rem;font-weight:700}
+
+main{padding-block:22px calc(48px + env(safe-area-inset-bottom,0px))}
+.page-title{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.page-title h2{font-size:1.7rem}
+.muted{color:var(--muted)}
+.small{font-size:.88rem}
+
+/* estatísticas */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.stat{background:#fff;border:2.5px solid var(--moss);border-radius:22px;padding:12px 16px;box-shadow:4px 4px 0 var(--baby)}
+.stat span{display:block;font-size:.82rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.stat strong{font-family:var(--f-display);font-weight:600;font-size:1.8rem;color:var(--moss-deep)}
+
+.tools{display:flex;flex-direction:column;gap:12px;margin-bottom:18px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.chip{flex:none;cursor:pointer;border:2.5px solid var(--moss);background:var(--cream);color:var(--moss-deep);font-weight:700;font-size:.9rem;padding:.3rem .85rem;border-radius:999px}
+.chip[aria-pressed="true"]{background:var(--moss);color:var(--cream)}
+.chip b{font-weight:800;opacity:.8;margin-left:.25rem}
+
+input[type=text],input[type=password],input[type=search],select,textarea{
+  width:100%;background:#fff;border:2.5px solid var(--moss);border-radius:16px;padding:.65rem .85rem;font-size:1rem;
+}
+textarea{resize:vertical}
+
+/* pedidos */
+.orders{display:flex;flex-direction:column;gap:14px}
+.order{background:#fff;border:2.5px solid var(--moss);border-radius:24px;box-shadow:4px 4px 0 var(--baby);overflow:hidden}
+.order.is-new{border-color:#C9677A;box-shadow:4px 4px 0 var(--blush)}
+.order>summary{
+  list-style:none;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto;gap:4px 14px;align-items:center;padding:14px 18px;
+}
+.order>summary::-webkit-details-marker{display:none}
+.order>summary:hover{background:var(--baby-soft)}
+.code{font-family:var(--f-display);font-weight:600;font-size:1.15rem;color:var(--moss-deep)}
+.who{font-weight:800;min-width:0;overflow-wrap:anywhere}
+.sum{font-family:var(--f-display);font-weight:600;font-size:1.2rem;text-align:right;white-space:nowrap}
+.meta{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.9rem;color:var(--muted)}
+.pill{display:inline-block;font-size:.78rem;font-weight:800;padding:.12rem .65rem;border-radius:999px;border:2px solid transparent;white-space:nowrap}
+.st-novo{background:#FDE3E6;color:#7A2E3B;border-color:var(--blush)}
+.st-confirmado{background:var(--baby);color:var(--moss-deep);border-color:var(--moss)}
+.st-sinal_pago{background:#FFF1BF;color:#5F4B00;border-color:#E6C65A}
+.st-pronto{background:#D5ECF7;color:#1C4A63;border-color:#8FC4E0}
+.st-entregue{background:var(--moss);color:var(--cream);border-color:var(--moss-deep)}
+.st-cancelado{background:#E9E6DD;color:#5B574C;border-color:#BDB8A8;text-decoration:line-through}
+.order-body{padding:4px 18px 18px;border-top:2.5px dashed var(--baby);display:flex;flex-direction:column;gap:14px}
+.order-body h4{margin:14px 0 6px;font-family:var(--f-display);font-weight:600;font-size:.95rem;letter-spacing:.04em;text-transform:uppercase;color:var(--moss)}
+.contact{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.contact .num{font-family:var(--f-display);font-weight:500;font-size:1.1rem;user-select:all}
+.items{width:100%;border-collapse:collapse}
+.items td{padding:6px 0;border-bottom:2px dashed var(--baby);vertical-align:top}
+.items td:first-child{width:3.2em;font-weight:800;color:var(--moss-deep)}
+.items td:last-child{text-align:right;white-space:nowrap;font-weight:700}
+.items tfoot td{border:0;padding-top:10px;font-family:var(--f-display);font-weight:600;font-size:1.15rem}
+.note-box{background:var(--baby-soft);border-radius:16px;padding:.7rem .9rem;overflow-wrap:anywhere}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{cursor:pointer;border:2.5px solid var(--moss);background:var(--cream);color:var(--moss-deep);font-family:var(--f-display);font-weight:500;padding:.35rem .9rem;border-radius:999px}
+.seg button[aria-pressed="true"]{background:var(--moss);color:var(--cream)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.confirm{background:#FFF0F2;border:2.5px solid var(--blush);border-radius:16px;padding:.7rem .9rem}
+
+.empty{text-align:center;padding:40px 16px;background:#fff;border:2.5px dashed var(--moss);border-radius:24px}
+.empty .i{font-size:4rem;color:var(--baby)}
+.empty p{margin-top:8px}
+
+/* formulários */
+.card{background:#fff;border:2.5px solid var(--moss);border-radius:24px;box-shadow:4px 4px 0 var(--baby);padding:18px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;min-width:0}
+.field label,.field .lbl{font-weight:800;font-size:.92rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.prods{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.prod.off{opacity:.8;background:#F6F4EA}
+.switch{display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:800}
+.switch input{width:22px;height:22px;accent-color:var(--moss)}
+.msg{font-size:.92rem;font-weight:700;color:var(--moss-deep)}
+.msg.err{color:#7A2E3B}
+.narrow{max-width:520px}
+
+/* login */
+.login{min-height:100dvh;display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-left,0px)) 24px;background:var(--baby)}
+.login .card{width:min(420px,100%);padding:28px 24px;box-shadow:8px 8px 0 var(--moss);text-align:center}
+.login .mascot{font-size:5rem;color:var(--baby);display:block;margin:0 auto 4px;filter:drop-shadow(0 2px 0 var(--moss))}
+.login h1{font-size:1.9rem;margin-bottom:6px}
+.login form{text-align:left;margin-top:18px}
+.pw{position:relative}
+.pw input{padding-right:5.2rem}
+.pw .link{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:.9rem}
+.login .btn{width:100%}
+
+.toast{
+  position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:50;
+  background:var(--moss-deep);color:var(--cream);border-radius:999px;padding:.7rem 1.3rem;font-weight:800;
+  box-shadow:0 4px 0 rgba(0,0,0,.2);max-width:calc(100% - 32px);text-align:center;
+}
+[hidden]{display:none!important}
+@media (max-width:520px){
+  .two{grid-template-columns:1fr}
+  .order>summary{grid-template-columns:1fr auto}
+  .code{grid-column:1}
+  .who{grid-column:1 / -1;order:3}
+  .meta{order:4}
+}
+</style>
+
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-cloud" viewBox="0 0 100 60">
+      <path d="M24 54C10 54 4 44 8 36c2-6 8-9 13-8C22 17 32 8 45 10c8 1 13 6 15 12 9-4 21 2 21 11 9 0 15 8 11 16-2 4-6 5-10 5z" fill="currentColor"/>
+      <circle cx="39" cy="38" r="2.8" fill="#33402A"/><circle cx="61" cy="38" r="2.8" fill="#33402A"/>
+      <path d="M46 43q4 4.5 8 0" stroke="#33402A" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <ellipse cx="32" cy="43" rx="4.5" ry="2.6" fill="#F6C5CC"/><ellipse cx="68" cy="43" rx="4.5" ry="2.6" fill="#F6C5CC"/>
+    </symbol>
+    <symbol id="i-heart" viewBox="0 0 100 100"><path d="M50 88C10 60 6 34 24 22c12-8 22 0 26 8 4-8 14-16 26-8 18 12 14 38-26 66z" fill="currentColor"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24">
+      <path d="M12 3C7 3 3 6.8 3 11.5c0 1.8.6 3.4 1.6 4.8L3.5 20.5l4.2-1.1c1.2.6 2.6.9 4.3.9 5 0 9-3.8 9-8.5S17 3 12 3z" fill="currentColor"/>
+      <circle cx="8.5" cy="11.5" r="1.2" fill="#FFFBF0"/><circle cx="12" cy="11.5" r="1.2" fill="#FFFBF0"/><circle cx="15.5" cy="11.5" r="1.2" fill="#FFFBF0"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div id="app"></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+/* Configuração do site do cliente.
+   Para usar em outro negócio, troque estes valores pelos do seu projeto Supabase
+   (Project Settings > API) e pelo WhatsApp da loja (só números, com 55 + DDD). */
+window.APP_CONFIG = {
+  SUPABASE_URL: "https://wpypgvqkibchruaoftdo.supabase.co",
+  // Chave pública (publishable). Pode ficar no site: quem protege os dados é o banco.
+  SUPABASE_KEY: "sb_publishable_VCrS-mlPo4gY6l9PAQTiwQ_qKIOyQJ_",
+  // Se aparecer erro 401, troque a linha acima por esta chave "anon" antiga:
+  // SUPABASE_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndweXBndnFraWJjaHJ1YW9mdGRvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3MTI4NTUsImV4cCI6MjExMzI4ODg1NX0.VasYR4xPgi8EXe_M7rFrFq4acQYZ7L4A3FokaDqkwdU",
+  WHATSAPP: "5511939303460"
+};
+</script>
+<script>
+(function () {
+  'use strict';
+  var CFG = window.APP_CONFIG || {};
+  var configured = !!(CFG.SUPABASE_URL && CFG.SUPABASE_KEY && String(CFG.SUPABASE_URL).indexOf('http') === 0);
+  var BRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+  var STATUS = [['novo', 'Novo'], ['confirmado', 'Confirmado'], ['sinal_pago', 'Sinal pago'], ['pronto', 'Pronto'], ['entregue', 'Entregue'], ['cancelado', 'Cancelado']];
+  var LABEL = {}; STATUS.forEach(function (s) { LABEL[s[0]] = s[1]; });
+  var CATS = [['tortas', 'Tortas'], ['ceia', 'Para a ceia'], ['presentes', 'Presentinhos']];
+  var S = { token: null, must: false, tab: 'pedidos', orders: [], products: [], settings: null, filter: 'abertos', q: '', open: {}, known: null, confirmDel: null, newProd: false };
+  var app = document.getElementById('app'), toastEl = document.getElementById('toast'), timer = null, poll = null;
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function toast(m) { toastEl.textContent = m; toastEl.hidden = false; clearTimeout(timer); timer = setTimeout(function () { toastEl.hidden = true; }, 3500); }
+  function headers() {
+    var h = { apikey: CFG.SUPABASE_KEY, 'Content-Type': 'application/json' };
+    if (String(CFG.SUPABASE_KEY).indexOf('eyJ') === 0) h.Authorization = 'Bearer ' + CFG.SUPABASE_KEY;
+    return h;
+  }
+  function base() { return String(CFG.SUPABASE_URL).replace(/\/$/, '') + '/rest/v1/'; }
+  function request(path, opts) {
+    return fetch(base() + path, opts).then(function (r) {
+      return r.text().then(function (t) {
+        var d = null; try { d = t ? JSON.parse(t) : null; } catch (e) {}
+        if (!r.ok) {
+          var msg = (d && d.message) || ('http_' + r.status);
+          if (msg === 'sessao_invalida') { expired(); }
+          throw new Error(msg);
+        }
+        return d;
+      });
+    });
+  }
+  function rpc(name, args) { return request('rpc/' + name, { method: 'POST', headers: headers(), body: JSON.stringify(args || {}) }); }
+  function tok(extra) { var a = { p_token: S.token }; for (var k in extra) a[k] = extra[k]; return a; }
+  function saveToken(t) { try { if (t) localStorage.setItem('cs_admin_token', t); else localStorage.removeItem('cs_admin_token'); } catch (e) {} }
+
+  function money(n) { return BRL.format(Number(n) || 0); }
+  function digits(s) { return String(s || '').replace(/\D/g, ''); }
+  function fmtPhone(s) { var d = digits(s); if (d.length === 11) return '(' + d.slice(0, 2) + ') ' + d.slice(2, 7) + '-' + d.slice(7); if (d.length === 10) return '(' + d.slice(0, 2) + ') ' + d.slice(2, 6) + '-' + d.slice(6); return s; }
+  function waNumber(s) { var d = digits(s); return d.length <= 11 ? '55' + d : d; }
+  function fmtDay(s) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? m[3] + '/' + m[2] : ''; }
+  function ago(iso) {
+    var m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+    if (m < 1) return 'agora'; if (m < 60) return 'há ' + m + ' min';
+    var h = Math.round(m / 60); if (h < 24) return 'há ' + h + ' h';
+    return new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' às ' + new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  }
+  function isOpen(s) { return s === 'novo' || s === 'confirmado' || s === 'sinal_pago' || s === 'pronto'; }
+  function itemsText(o) { return (o.items || []).map(function (i) { return i.qty + 'x ' + i.name; }).join(', '); }
+  function waMessage(o) {
+    var first = String(o.customer_name).split(' ')[0];
+    var t = {
+      novo: 'Olá, ' + first + '! Aqui é a Camila. Recebi o seu pedido ' + o.code + ' (' + itemsText(o) + '), total ' + money(o.total) + '. Posso confirmar? O pagamento é 50% agora e 50% na retirada.',
+      confirmado: 'Olá, ' + first + '! Seu pedido ' + o.code + ' está confirmado. Para reservar, o sinal é de 50%: ' + money(o.total / 2) + '.',
+      sinal_pago: 'Olá, ' + first + '! Recebi o sinal do pedido ' + o.code + ', obrigada! Os outros ' + money(o.total / 2) + ' ficam para a retirada.',
+      pronto: 'Olá, ' + first + '! Seu pedido ' + o.code + ' está prontinho para ' + (o.delivery_type === 'entrega' ? 'entrega' : 'retirada') + '.',
+      entregue: 'Olá, ' + first + '! Obrigada pela preferência no pedido ' + o.code + '. Foi um prazer!',
+      cancelado: 'Olá, ' + first + '! Sobre o pedido ' + o.code + ': '
+    };
+    return 'https://wa.me/' + waNumber(o.customer_phone) + '?text=' + encodeURIComponent(t[o.status] || t.novo);
+  }
+
+  /* ---------- sessão ---------- */
+  function expired() {
+    if (!S.token) return;
+    S.token = null; saveToken(null); clearInterval(poll); viewLogin('Sua sessão acabou. Entre de novo.');
+  }
+  function boot() {
+    if (!configured) return viewSetup();
+    try { S.token = localStorage.getItem('cs_admin_token'); } catch (e) {}
+    if (!S.token) return viewLogin();
+    rpc('admin_session', { p_token: S.token }).then(function (r) {
+      S.must = !!r.must_change;
+      if (S.must) viewForce(); else start();
+    }).catch(function (e) {
+      if (e.message !== 'sessao_invalida') viewLogin('Não consegui conectar agora. Confira a internet.');
+    });
+  }
+
+  function viewSetup() {
+    app.innerHTML = '<div class="login"><div class="card"><svg class="i mascot" aria-hidden="true"><use href="#i-cloud"/></svg><h1>Falta configurar</h1><p class="muted">Abra o arquivo <strong>config.js</strong> e preencha o endereço e a chave do seu projeto Supabase.</p></div></div>';
+  }
+  function viewLogin(msg) {
+    app.innerHTML = '<div class="login"><div class="card"><svg class="i mascot" aria-hidden="true"><use href="#i-cloud"/></svg>' +
+      '<h1>Painel da confeitaria</h1><p class="muted">Entre com a sua senha para ver os pedidos.</p>' +
+      '<form id="loginForm" novalidate><div class="field"><label for="pw">Senha</label>' +
+      '<div class="pw"><input id="pw" type="password" autocomplete="current-password" required><button type="button" class="link" id="showPw">Mostrar</button></div></div>' +
+      '<p class="msg err" id="loginMsg" role="alert"' + (msg ? '' : ' hidden') + '>' + esc(msg || '') + '</p>' +
+      '<button class="btn" type="submit" id="loginBtn">Entrar</button></form>' +
+      '<p class="small muted" style="margin-top:16px">Esqueceu a senha? Fale com quem instalou o sistema para redefinir.</p></div></div>';
+    $('#pw').focus();
+    $('#showPw').onclick = function () { var i = $('#pw'); var h = i.type === 'password'; i.type = h ? 'text' : 'password'; this.textContent = h ? 'Ocultar' : 'Mostrar'; };
+    $('#loginForm').onsubmit = function (e) {
+      e.preventDefault();
+      var pw = $('#pw').value, m = $('#loginMsg'), b = $('#loginBtn');
+      if (!pw) { m.textContent = 'Digite a sua senha.'; m.hidden = false; return; }
+      b.disabled = true; b.textContent = 'Entrando…'; m.hidden = true;
+      rpc('admin_login', { p_password: pw }).then(function (r) {
+        if (r.error) {
+          b.disabled = false; b.textContent = 'Entrar';
+          m.textContent = r.error === 'muitas_tentativas' ? 'Muitas tentativas erradas. Espere alguns minutos e tente de novo.' : 'Senha incorreta.';
+          m.hidden = false; $('#pw').select(); return;
+        }
+        S.token = r.token; saveToken(r.token); S.must = !!r.must_change;
+        if (S.must) viewForce(); else start();
+      }).catch(function () {
+        b.disabled = false; b.textContent = 'Entrar';
+        m.textContent = 'Não consegui conectar. Confira a internet e tente de novo.'; m.hidden = false;
+      });
+    };
+  }
+  function viewForce() {
+    app.innerHTML = '<div class="login"><div class="card"><svg class="i mascot" aria-hidden="true"><use href="#i-heart"/></svg>' +
+      '<h1>Crie a sua senha</h1><p class="muted">A senha de agora é provisória. Escolha uma só sua, com pelo menos 8 caracteres.</p>' +
+      '<form id="forceForm" novalidate>' + pwFields('Senha provisória', 'Nova senha', 'Repita a nova senha') +
+      '<p class="msg err" id="pwMsg" role="alert" hidden></p><button class="btn" type="submit" id="pwBtn">Salvar e entrar</button></form></div></div>';
+    $('#oldPw').focus();
+    $('#forceForm').onsubmit = function (e) { e.preventDefault(); changePassword(function () { S.must = false; start(); }); };
+  }
+  function pwFields(a, b, c) {
+    return '<div class="field"><label for="oldPw">' + a + '</label><input id="oldPw" type="password" autocomplete="current-password"></div>' +
+      '<div class="field"><label for="newPw">' + b + '</label><input id="newPw" type="password" autocomplete="new-password"></div>' +
+      '<div class="field"><label for="newPw2">' + c + '</label><input id="newPw2" type="password" autocomplete="new-password"></div>';
+  }
+  function changePassword(ok) {
+    var o = $('#oldPw').value, n = $('#newPw').value, n2 = $('#newPw2').value, m = $('#pwMsg'), b = $('#pwBtn');
+    function err(t) { m.className = 'msg err'; m.textContent = t; m.hidden = false; }
+    m.hidden = true;
+    if (!o) return err('Digite a senha atual.');
+    if (n.length < 8) return err('A nova senha precisa ter pelo menos 8 caracteres.');
+    if (n.length > 72) return err('A nova senha pode ter no máximo 72 caracteres.');
+    if (n !== n2) return err('As duas senhas novas não são iguais.');
+    if (n === o) return err('Escolha uma senha diferente da atual.');
+    b.disabled = true;
+    rpc('admin_change_password', tok({ p_old: o, p_new: n })).then(function (r) {
+      b.disabled = false;
+      if (r.error) return err(r.error === 'senha_atual_incorreta' ? 'A senha atual está incorreta.' : 'Não foi possível trocar a senha.');
+      toast('Senha alterada com sucesso.'); ok();
+    }).catch(function (e) { b.disabled = false; if (e.message !== 'sessao_invalida') err('Não consegui conectar. Tente de novo.'); });
+  }
+
+  /* ---------- carga ---------- */
+  function start() {
+    app.innerHTML = '<div class="login"><div class="card"><svg class="i mascot" aria-hidden="true"><use href="#i-cloud"/></svg><p class="muted">Carregando seus pedidos…</p></div></div>';
+    Promise.all([
+      rpc('admin_list_orders', { p_token: S.token }),
+      rpc('admin_list_products', { p_token: S.token }),
+      request('settings?select=accepting_orders,notice,closed_message&id=eq.1', { headers: headers() })
+    ]).then(function (r) {
+      S.orders = r[0] || []; S.products = r[1] || []; S.settings = (r[2] && r[2][0]) || { accepting_orders: true, notice: '', closed_message: '' };
+      S.known = {}; S.orders.forEach(function (o) { S.known[o.id] = 1; });
+      viewMain();
+      clearInterval(poll); poll = setInterval(function () { if (document.visibilityState === 'visible') refreshOrders(); }, 30000);
+    }).catch(function (e) { if (e.message !== 'sessao_invalida') viewLogin('Não consegui carregar. Confira a internet e entre de novo.'); });
+  }
+  function beep() {
+    try {
+      var c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(), g = c.createGain();
+      o.connect(g); g.connect(c.destination); o.frequency.value = 880; g.gain.value = 0.08; o.start(); o.stop(c.currentTime + 0.18);
+    } catch (e) {}
+  }
+  function refreshOrders() {
+    rpc('admin_list_orders', { p_token: S.token }).then(function (list) {
+      var fresh = list.filter(function (o) { return !S.known[o.id]; });
+      var changed = JSON.stringify(list) !== JSON.stringify(S.orders);
+      list.forEach(function (o) { S.known[o.id] = 1; });
+      S.orders = list;
+      if (fresh.length) { toast('Novo pedido: ' + fresh[0].code + ' de ' + fresh[0].customer_name + (fresh.length > 1 ? ' e mais ' + (fresh.length - 1) : '')); beep(); }
+      if (changed) { updateBadge(); var a = document.activeElement; if (S.tab === 'pedidos' && !(a && /^(TEXTAREA|INPUT)$/.test(a.tagName) && $('#content').contains(a))) renderTab(); }
+    }).catch(function () {});
+  }
+  function newCount() { return S.orders.filter(function (o) { return o.status === 'novo'; }).length; }
+  function updateBadge() {
+    var n = newCount(), t = $('#tab-pedidos');
+    if (t) t.innerHTML = 'Pedidos' + (n ? '<span class="dot">' + n + '</span>' : '');
+    document.title = (n ? '(' + n + ') ' : '') + 'Painel da confeitaria';
+  }
+
+  /* ---------- estrutura principal ---------- */
+  function viewMain() {
+    app.innerHTML = '<header class="bar"><div class="wrap"><div class="brand"><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg><div><strong>Camila Souza</strong><span>Painel</span></div></div>' +
+      '<button type="button" class="btn btn-sm" id="logout">Sair</button></div></header>' +
+      '<nav class="tabs" aria-label="Seções"><div class="wrap" role="tablist">' +
+      [['pedidos', 'Pedidos'], ['produtos', 'Produtos'], ['loja', 'Loja'], ['conta', 'Conta']].map(function (t) {
+        return '<button type="button" role="tab" class="tab" id="tab-' + t[0] + '" data-tab="' + t[0] + '" aria-selected="' + (S.tab === t[0]) + '">' + t[1] + '</button>';
+      }).join('') + '</div></nav><main><div class="wrap" id="content"></div></main>';
+    $('#logout').onclick = function () { rpc('admin_logout', { p_token: S.token }).catch(function () {}); S.token = null; saveToken(null); clearInterval(poll); document.title = 'Painel da confeitaria'; viewLogin(); };
+    $$('.tab').forEach(function (b) { b.onclick = function () { S.tab = b.getAttribute('data-tab'); $$('.tab').forEach(function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); }); renderTab(); window.scrollTo(0, 0); }; });
+    $('#content').addEventListener('click', onClick);
+    $('#content').addEventListener('input', onInput);
+    $('#content').addEventListener('toggle', function (e) { var d = e.target; if (d.classList && d.classList.contains('order')) { if (d.open) S.open[d.getAttribute('data-id')] = 1; else delete S.open[d.getAttribute('data-id')]; } }, true);
+    updateBadge(); renderTab();
+  }
+  function renderTab() {
+    var c = $('#content');
+    if (S.tab === 'pedidos') c.innerHTML = ordersHtml();
+    else if (S.tab === 'produtos') c.innerHTML = productsHtml();
+    else if (S.tab === 'loja') c.innerHTML = shopHtml();
+    else c.innerHTML = accountHtml();
+  }
+
+  /* ---------- pedidos ---------- */
+  function filtered() {
+    var q = S.q.trim().toLowerCase(), qd = digits(S.q);
+    return S.orders.filter(function (o) {
+      var okF = S.filter === 'todos' || (S.filter === 'abertos' ? isOpen(o.status) : o.status === S.filter);
+      if (!okF) return false;
+      if (!q) return true;
+      return o.customer_name.toLowerCase().indexOf(q) >= 0 || o.code.toLowerCase().indexOf(q) >= 0 || (qd && digits(o.customer_phone).indexOf(qd) >= 0);
+    });
+  }
+  function ordersHtml() {
+    var open = S.orders.filter(function (o) { return isOpen(o.status); });
+    var andamento = open.filter(function (o) { return o.status !== 'novo'; }).length;
+    var valor = open.reduce(function (t, o) { return t + Number(o.total); }, 0);
+    var cnt = function (st) { return S.orders.filter(function (o) { return o.status === st; }).length; };
+    var chips = [['abertos', 'Em aberto', open.length]].concat(STATUS.map(function (s) { return [s[0], s[1] + (s[0] === 'novo' ? 's' : s[0] === 'cancelado' ? 's' : ''), cnt(s[0])]; })).concat([['todos', 'Todos', S.orders.length]]);
+    chips[1][1] = 'Novos'; chips[2][1] = 'Confirmados'; chips[3][1] = 'Sinal pago'; chips[4][1] = 'Prontos'; chips[5][1] = 'Entregues'; chips[6][1] = 'Cancelados';
+    var list = filtered();
+    return '<div class="page-title"><h2>Pedidos</h2><button type="button" class="btn btn-ghost btn-sm" data-act="reload">Atualizar</button></div>' +
+      '<div class="stats"><div class="stat"><span>Novos</span><strong>' + cnt('novo') + '</strong></div><div class="stat"><span>Em andamento</span><strong>' + andamento + '</strong></div><div class="stat"><span>Valor em aberto</span><strong>' + money(valor) + '</strong></div></div>' +
+      '<div class="tools"><input type="search" id="search" placeholder="Buscar por nome, telefone ou número do pedido" value="' + esc(S.q) + '" aria-label="Buscar pedidos">' +
+      '<div class="chips" role="group" aria-label="Filtrar por status">' + chips.map(function (c) { return '<button type="button" class="chip" data-filter="' + c[0] + '" aria-pressed="' + (S.filter === c[0]) + '">' + c[1] + '<b>' + c[2] + '</b></button>'; }).join('') + '</div></div>' +
+      (list.length ? '<div class="orders">' + list.map(orderHtml).join('') + '</div>'
+        : '<div class="empty"><svg class="i" aria-hidden="true"><use href="#i-cloud"/></svg><p><strong>' + (S.orders.length ? 'Nenhum pedido neste filtro.' : 'Ainda não chegou nenhum pedido.') + '</strong></p><p class="muted">' + (S.orders.length ? 'Troque o filtro ou limpe a busca.' : 'Quando um cliente enviar pelo site, ele aparece aqui na hora.') + '</p></div>');
+  }
+  function orderHtml(o) {
+    var when = (o.delivery_type === 'entrega' ? 'Entrega' : 'Retirada') + (o.desired_date ? ' · ' + fmtDay(o.desired_date) : '') + (o.desired_time ? ' às ' + esc(String(o.desired_time).slice(0, 5)) : '');
+    var items = (o.items || []).map(function (i) { return '<tr><td>' + i.qty + 'x</td><td>' + esc(i.name) + '</td><td>' + money(i.unit_price * i.qty) + '</td></tr>'; }).join('');
+    var del = S.confirmDel === o.id
+      ? '<div class="confirm"><p><strong>Excluir o pedido ' + esc(o.code) + '?</strong> Isso não pode ser desfeito. Se o cliente desistiu, prefira marcar como Cancelado.</p><div class="row" style="margin-top:10px"><button type="button" class="btn btn-danger btn-sm" data-act="delyes">Sim, excluir</button><button type="button" class="btn btn-ghost btn-sm" data-act="delno">Voltar</button></div></div>'
+      : '<button type="button" class="link small" data-act="del">Excluir pedido</button>';
+    return '<details class="order' + (o.status === 'novo' ? ' is-new' : '') + '" data-id="' + o.id + '"' + (S.open[o.id] ? ' open' : '') + '>' +
+      '<summary><span class="code">' + esc(o.code) + '</span><span class="who">' + esc(o.customer_name) + '</span><span class="sum">' + money(o.total) + '</span>' +
+      '<span class="meta"><span class="pill st-' + o.status + '">' + LABEL[o.status] + '</span><span>' + when + '</span><span>' + ago(o.created_at) + '</span></span></summary>' +
+      '<div class="order-body">' +
+      '<div><h4>Cliente</h4><div class="contact"><span class="num">' + esc(fmtPhone(o.customer_phone)) + '</span><a class="btn btn-sm" target="_blank" rel="noopener" href="' + waMessage(o) + '"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg> Chamar no WhatsApp</a></div></div>' +
+      (o.address ? '<div><h4>Endereço de entrega</h4><p class="note-box">' + esc(o.address) + '</p></div>' : '') +
+      '<div><h4>Itens</h4><table class="items"><tbody>' + items + '</tbody><tfoot><tr><td></td><td>Total</td><td>' + money(o.total) + '</td></tr></tfoot></table></div>' +
+      (o.notes ? '<div><h4>Observações do cliente</h4><p class="note-box">' + esc(o.notes) + '</p></div>' : '') +
+      '<div><h4>Andamento</h4><div class="seg" data-oid="' + o.id + '">' + STATUS.map(function (s) { return '<button type="button" data-act="status" data-status="' + s[0] + '" aria-pressed="' + (o.status === s[0]) + '">' + s[1] + '</button>'; }).join('') + '</div></div>' +
+      '<div><h4>Anotação interna</h4><textarea rows="2" maxlength="1000" data-note placeholder="Só você vê: sabor escolhido, combinado de horário…">' + esc(o.internal_note) + '</textarea><div class="row" style="margin-top:8px"><button type="button" class="btn btn-ghost btn-sm" data-act="note">Salvar anotação</button><span class="msg" data-notemsg></span></div></div>' +
+      '<div>' + del + '</div></div></details>';
+  }
+
+  /* ---------- produtos ---------- */
+  function prodHtml(p) {
+    var id = p.id || 'new';
+    return '<div class="card prod' + (p.active === false ? ' off' : '') + '" data-pid="' + esc(id) + '">' +
+      '<div class="field"><label for="n-' + id + '">Nome</label><input type="text" id="n-' + id + '" data-f="name" maxlength="80" value="' + esc(p.name || '') + '"></div>' +
+      '<div class="two"><div class="field"><label for="p-' + id + '">Preço (R$)</label><input type="text" inputmode="decimal" id="p-' + id + '" data-f="price" value="' + (p.price != null ? esc(String(Number(p.price).toFixed(2)).replace('.', ',')) : '') + '" placeholder="0,00"></div>' +
+      '<div class="field"><label for="c-' + id + '">Categoria</label><select id="c-' + id + '" data-f="category">' + CATS.map(function (c) { return '<option value="' + c[0] + '"' + ((p.category || 'presentes') === c[0] ? ' selected' : '') + '>' + c[1] + '</option>'; }).join('') + '</select></div></div>' +
+      '<div class="field"><label for="y-' + id + '">Rendimento</label><input type="text" id="y-' + id + '" data-f="yield_text" maxlength="80" value="' + esc(p.yield_text || '') + '" placeholder="Ex.: 1,5 kg · 12 a 15 fatias"></div>' +
+      '<div class="field"><label for="d-' + id + '">Descrição</label><textarea id="d-' + id + '" data-f="description" rows="3" maxlength="500">' + esc(p.description || '') + '</textarea></div>' +
+      '<label class="switch"><input type="checkbox" data-f="active"' + (p.active === false ? '' : ' checked') + '> Aparece no site</label>' +
+      '<div class="row" style="margin-top:14px"><button type="button" class="btn btn-sm" data-act="saveprod">' + (p.id ? 'Salvar' : 'Criar produto') + '</button><span class="msg" data-pmsg></span></div></div>';
+  }
+  function productsHtml() {
+    return '<div class="page-title"><h2>Produtos</h2><button type="button" class="btn btn-ghost btn-sm" data-act="newprod"' + (S.newProd ? ' disabled' : '') + '>+ Novo produto</button></div>' +
+      '<p class="muted small" style="margin-bottom:16px">Mudou o preço ou acabou a produção? Edite aqui e desmarque "Aparece no site". As mudanças valem na hora para os próximos pedidos. Produtos novos aparecem sem foto por enquanto.</p>' +
+      '<div class="prods">' + (S.newProd ? prodHtml({ active: true }) : '') + S.products.map(prodHtml).join('') + '</div>';
+  }
+
+  /* ---------- loja e conta ---------- */
+  function shopHtml() {
+    var s = S.settings;
+    return '<div class="page-title"><h2>Loja</h2></div><div class="card narrow">' +
+      '<label class="switch"><input type="checkbox" id="accepting"' + (s.accepting_orders ? ' checked' : '') + '> Receber pedidos pelo site</label>' +
+      '<p class="muted small" style="margin:6px 0 18px">Desmarque quando chegar no limite de produção. Os botões de pedido ficam desativados e o cliente vê o aviso abaixo.</p>' +
+      '<div class="field"><label for="notice">Aviso no topo do site</label><input type="text" id="notice" maxlength="160" value="' + esc(s.notice) + '" placeholder="Ex.: Pedidos até 19/12 ou até o limite de produção"></div>' +
+      '<div class="field"><label for="closedMsg">Mensagem quando os pedidos estiverem fechados</label><textarea id="closedMsg" rows="3" maxlength="300">' + esc(s.closed_message) + '</textarea></div>' +
+      '<div class="row"><button type="button" class="btn" data-act="saveshop">Salvar</button><span class="msg" id="shopMsg"></span></div></div>';
+  }
+  function accountHtml() {
+    return '<div class="page-title"><h2>Conta</h2></div><div class="card narrow"><h3 style="margin-bottom:6px">Trocar a senha</h3>' +
+      '<p class="muted small" style="margin-bottom:16px">Ao trocar, os outros aparelhos que estavam conectados precisam entrar de novo.</p>' +
+      '<form id="pwForm" novalidate>' + pwFields('Senha atual', 'Nova senha', 'Repita a nova senha') +
+      '<div class="row"><button class="btn" type="submit" id="pwBtn">Trocar senha</button><span class="msg err" id="pwMsg" role="alert" hidden></span></div></form></div>';
+  }
+
+  /* ---------- eventos ---------- */
+  function onInput(e) {
+    if (e.target.id === 'search') {
+      S.q = e.target.value;
+      var pos = e.target.selectionStart; renderTab(); var s = $('#search'); s.focus(); try { s.setSelectionRange(pos, pos); } catch (x) {}
+    }
+  }
+  function orderById(id) { for (var i = 0; i < S.orders.length; i++) if (S.orders[i].id === id) return S.orders[i]; return null; }
+  function onClick(e) {
+    var f = e.target.closest('[data-filter]');
+    if (f) { S.filter = f.getAttribute('data-filter'); renderTab(); return; }
+    var a = e.target.closest('[data-act]'); if (!a) return;
+    var act = a.getAttribute('data-act'), det = a.closest('.order'), oid = det && det.getAttribute('data-id');
+    if (act === 'reload') { a.disabled = true; rpc('admin_list_orders', { p_token: S.token }).then(function (l) { S.orders = l; l.forEach(function (o) { S.known[o.id] = 1; }); updateBadge(); renderTab(); toast('Pedidos atualizados.'); }).catch(function () { a.disabled = false; toast('Não consegui atualizar agora.'); }); }
+    else if (act === 'status') {
+      var st = a.getAttribute('data-status'), o = orderById(oid); if (!o || o.status === st) return;
+      rpc('admin_set_order_status', tok({ p_id: oid, p_status: st })).then(function (r) { if (r.error) return toast('Não consegui mudar o status.'); o.status = st; updateBadge(); renderTab(); toast('Pedido ' + o.code + ': ' + LABEL[st] + '.'); }).catch(function () { toast('Não consegui mudar o status.'); });
+    }
+    else if (act === 'note') {
+      var txt = $('[data-note]', det).value, msg = $('[data-notemsg]', det);
+      rpc('admin_set_order_note', tok({ p_id: oid, p_note: txt })).then(function (r) { if (r.error) { msg.textContent = 'Não salvou.'; return; } orderById(oid).internal_note = txt; msg.textContent = 'Salvo.'; }).catch(function () { msg.textContent = 'Não salvou.'; });
+    }
+    else if (act === 'del') { S.confirmDel = oid; S.open[oid] = 1; renderTab(); }
+    else if (act === 'delno') { S.confirmDel = null; renderTab(); }
+    else if (act === 'delyes') {
+      rpc('admin_delete_order', tok({ p_id: oid })).then(function () { S.orders = S.orders.filter(function (o) { return o.id !== oid; }); S.confirmDel = null; delete S.open[oid]; updateBadge(); renderTab(); toast('Pedido excluído.'); }).catch(function () { toast('Não consegui excluir.'); });
+    }
+    else if (act === 'newprod') { S.newProd = true; renderTab(); }
+    else if (act === 'saveprod') saveProduct(a.closest('.prod'));
+    else if (act === 'saveshop') saveShop();
+  }
+  function saveProduct(card) {
+    var pid = card.getAttribute('data-pid'), msg = $('[data-pmsg]', card);
+    function v(k) { var el = $('[data-f="' + k + '"]', card); return el.type === 'checkbox' ? el.checked : el.value; }
+    var price = Number(String(v('price')).replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'));
+    msg.className = 'msg err';
+    if (!String(v('name')).trim()) { msg.textContent = 'Informe o nome.'; return; }
+    if (!isFinite(price) || price < 0 || String(v('price')).trim() === '') { msg.textContent = 'Confira o preço.'; return; }
+    var p = { name: v('name'), price: price, category: v('category'), yield_text: v('yield_text'), description: v('description'), active: v('active') };
+    if (pid !== 'new') p.id = pid;
+    msg.className = 'msg'; msg.textContent = 'Salvando…';
+    rpc('admin_save_product', tok({ p: p })).then(function (r) {
+      if (r.error) { msg.className = 'msg err'; msg.textContent = r.error === 'preco_invalido' ? 'Confira o preço.' : 'Não salvou. Confira os campos.'; return; }
+      if (pid === 'new') { S.newProd = false; S.products.push(r.product); renderTab(); toast('Produto criado.'); }
+      else { for (var i = 0; i < S.products.length; i++) if (S.products[i].id === pid) S.products[i] = r.product; card.classList.toggle('off', !r.product.active); msg.textContent = 'Salvo.'; }
+    }).catch(function () { msg.className = 'msg err'; msg.textContent = 'Não salvou. Tente de novo.'; });
+  }
+  function saveShop() {
+    var m = $('#shopMsg'), data = { accepting_orders: $('#accepting').checked, notice: $('#notice').value, closed_message: $('#closedMsg').value };
+    m.className = 'msg'; m.textContent = 'Salvando…';
+    rpc('admin_save_settings', tok({ p: data })).then(function () { S.settings = data; m.textContent = 'Salvo. Já vale no site.'; }).catch(function () { m.className = 'msg err'; m.textContent = 'Não salvou. Tente de novo.'; });
+  }
+  document.addEventListener('submit', function (e) {
+    if (e.target.id === 'pwForm') { e.preventDefault(); changePassword(function () { e.target.reset(); var m = $('#pwMsg'); m.className = 'msg'; m.textContent = 'Senha alterada.'; m.hidden = false; }); }
+  });
+
+  boot();
+})();
+</script>
+
+</body>
+</html>
